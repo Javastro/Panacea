@@ -31,7 +31,7 @@ public class AppRegistryResourceTest {
     //ToolImage image = testResource.createImage(baseImage);
     //Tool tool = testResource.createTool(image);
 
-    //TODO Temporary test data until the model issues are resolved.
+    //TODO Temporary test data until the model issues are resolved (then use the full example from ExecutionDM).
     Tool t1 = Tool.createTool(builder -> {
         builder.tool_id = "test-tool-1";
         builder.version = "1.0";
@@ -102,6 +102,74 @@ public class AppRegistryResourceTest {
             assertInstanceOf(Tool.class, retrievalRes.getEntity());
             Tool tool = (Tool) retrievalRes.getEntity();
             assertEquals(t1.getTool_id(), tool.getTool_id());
+        }
+    }
+
+    @Test
+    @DisplayName("Test adding the same Tool instance twice")
+    public void testAddDuplicateTool() {
+        try (var response = appRegistryResource.addTool(t1)) {
+            System.out.println(response.getStatus());
+            assert response.getStatus() == Response.Status.CREATED.getStatusCode();
+        }
+        try (var response = appRegistryResource.addTool(t1)) {
+            System.out.println(response.getStatus());
+            assert response.getStatus() == Response.Status.CONFLICT.getStatusCode();
+        }
+    }
+
+    @Test
+    @DisplayName("Test deleting of a Tool instance from the database")
+    public void testDeleteTool() {
+        try (var response = appRegistryResource.addTool(t1)) {
+            System.out.println(response.getStatus());
+            assert response.getStatus() == Response.Status.CREATED.getStatusCode();
+
+            try (var deletionRes = appRegistryResource.deleteTool(t1.getTool_id())) {
+                assert deletionRes.getStatus() == Response.Status.NO_CONTENT.getStatusCode();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Test deleting a non-existent Tool instance from the database")
+    public void testDeleteNonExistentTool() {
+        try (var response = appRegistryResource.addTool(t1)) {
+            System.out.println(response.getStatus());
+            assert response.getStatus() == Response.Status.CREATED.getStatusCode();
+
+            try (var deletionRes = appRegistryResource.deleteTool("NON-EXISTENT-TOOL-ID")) {
+                assert deletionRes.getStatus() == Response.Status.NOT_FOUND.getStatusCode();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Test updating of a Tool instance in the database")
+    public void testUpdateTool() {
+        try (var response = appRegistryResource.addTool(t1)) {
+            System.out.println(response.getStatus());
+            assert response.getStatus() == Response.Status.CREATED.getStatusCode();
+        }
+        t1.setVersion("1.2");
+        try (var response = appRegistryResource.updateTool(t1.getTool_id(), t1)) {
+            System.out.println(response.getStatus());
+            assert response.getStatus() == Response.Status.OK.getStatusCode();
+        }
+        try (var retrievalRes = appRegistryResource.getToolById(t1.getTool_id())) {
+            assertInstanceOf(Tool.class, retrievalRes.getEntity());
+            Tool tool = (Tool) retrievalRes.getEntity();
+            assertEquals(t1.getTool_id(), tool.getTool_id());
+            assertEquals("1.2", tool.getVersion());
+        }
+    }
+
+    @Test
+    @DisplayName("Test updating of a non-existent Tool instance in the database")
+    public void testUpdateNonExistentTool() {
+        try (var response = appRegistryResource.updateTool(t1.getTool_id(), t1)) {
+            System.out.println(response.getStatus());
+            assert response.getStatus() == Response.Status.NOT_FOUND.getStatusCode();
         }
     }
 }
