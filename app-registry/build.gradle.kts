@@ -15,4 +15,5 @@ dependencies {
     //Authentication
     implementation("org.javastro.ivoa.core.quarkus:quarkus-aai:0.1.0")
     implementation("io.quarkus:quarkus-oidc")
+    testImplementation("io.quarkus:quarkus-test-security")
 }

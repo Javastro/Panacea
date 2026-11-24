@@ -1,6 +1,7 @@
 package org.javastro.app.registry;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -23,6 +24,10 @@ public class AppRegistryResourceTest {
 
     @Inject
     AppRegistryResource appRegistryResource;
+
+    public static final String TEST_USER = "testuser";
+    public static final String TEST_READER_ROLE = "ivoa/app-registry/viewer";
+    public static final String TEST_WRITER_ROLE = "ivoa/app-registry/maintainer";
 
     //400 Bad Request currently. Use TestResource OR the ExecutionDM test data if/when exposed rather than the simple Tool instances below.
     //TestResource testResource = new TestResource();
@@ -53,6 +58,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Check that and empty database returns a robust response.")
+    @TestSecurity(user = TEST_USER, roles = {TEST_READER_ROLE})
     public void testEmptyDatabase() {
         var response = appRegistryResource.getAllTools(null, null);
         assert response.getStatus() == Response.Status.OK.getStatusCode();
@@ -64,6 +70,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Check that the database can be populated with test data.")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testDatabasePopulation() {
         try (var response = appRegistryResource.addTool(t1)) {
             System.out.println(response.getStatus());
@@ -73,6 +80,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Check that the database successfully retrieves test data.")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testDatabasePopulationAndRetrieval() {
         try (var response = appRegistryResource.addTool(t1);
              var response2 = appRegistryResource.addTool(t2)) {
@@ -90,6 +98,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Check that the database can be populated with test data and retrieved by toolId.")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testDatabasePopulationAndRetrievalByToolId() {
         try (var response = appRegistryResource.addTool(t1);
              var response2 = appRegistryResource.addTool(t2)) {
@@ -107,6 +116,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Test adding the same Tool instance twice")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testAddDuplicateTool() {
         try (var response = appRegistryResource.addTool(t1)) {
             System.out.println(response.getStatus());
@@ -120,6 +130,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Test deleting of a Tool instance from the database")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testDeleteTool() {
         try (var response = appRegistryResource.addTool(t1)) {
             System.out.println(response.getStatus());
@@ -133,6 +144,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Test deleting a non-existent Tool instance from the database")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testDeleteNonExistentTool() {
         try (var response = appRegistryResource.addTool(t1)) {
             System.out.println(response.getStatus());
@@ -146,6 +158,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Test updating of a Tool instance in the database")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testUpdateTool() {
         try (var response = appRegistryResource.addTool(t1)) {
             System.out.println(response.getStatus());
@@ -166,6 +179,7 @@ public class AppRegistryResourceTest {
 
     @Test
     @DisplayName("Test updating of a non-existent Tool instance in the database")
+    @TestSecurity(user = TEST_USER, roles = {TEST_WRITER_ROLE})
     public void testUpdateNonExistentTool() {
         try (var response = appRegistryResource.updateTool(t1.getTool_id(), t1)) {
             System.out.println(response.getStatus());
