@@ -19,6 +19,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.ivoa.dm.tool.Tool;
+import org.javastro.ivoa.quarkus.aai.ConditionalRolesAllowed;
 
 import java.util.List;
 
@@ -99,6 +100,7 @@ public class AppRegistryResource {
                     description = "Error whilst attempting to retrieve Tools."
             )
     })
+    @ConditionalRolesAllowed("resource.roles.view")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getAllTools(@QueryParam("page") Integer page, @QueryParam("size") Integer size) {
         if ((page != null) ^ (size != null)) {
@@ -142,6 +144,7 @@ public class AppRegistryResource {
                     description = "Internal error whilst retrieving Tool."
             )}
     )
+    @ConditionalRolesAllowed("resource.roles.view")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getToolById(@PathParam("toolId") String toolId) {
         try {
@@ -189,6 +192,7 @@ public class AppRegistryResource {
             description = "Error caused whilst attempting to add the tool."
             )
     })
+    @ConditionalRolesAllowed("resource.roles.edit")
     @Transactional
     public Response addTool(Tool tool) {
         Tool existingTool = Utils.findToolInstance(em, tool.getTool_id());
@@ -242,6 +246,7 @@ public class AppRegistryResource {
                     description = "Error caused whilst attempting to update the tool."
             )
     })
+    @ConditionalRolesAllowed("resource.roles.edit")
     @Transactional
     public Response updateTool(@PathParam("toolId") String toolId, Tool tool) {
         try {
@@ -296,6 +301,7 @@ public class AppRegistryResource {
                     description = "Error caused whilst attempting to update the tool."
             )
     })
+    @ConditionalRolesAllowed("resource.roles.edit")
     @Transactional
     public Response deleteTool(@PathParam("toolId") String toolId) {
         Tool tool = Utils.findToolInstance(em, toolId);
