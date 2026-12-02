@@ -43,7 +43,7 @@ public class AppRegistryResource {
     protected EntityManager em;
 
     //Temporary test data
-    Tool t1 = Tool.createTool(builder -> {
+   /* Tool t1 = Tool.createTool(builder -> {
         builder.tool_id = "test-tool-1";
         builder.version = "1.0";
         builder.command = List.of("my-command");
@@ -62,7 +62,7 @@ public class AppRegistryResource {
         addTestTool(t2);
 
         return "Hello World!";
-    }
+    }*/
 
     @GET
     @Path("/tools")

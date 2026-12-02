@@ -16,4 +16,10 @@ dependencies {
     implementation("org.javastro.ivoa.core.quarkus:quarkus-aai:0.1.0")
     implementation("io.quarkus:quarkus-oidc")
     testImplementation("io.quarkus:quarkus-test-security")
+
+    //Required for mock OCI registry
+  //  implementation("io.quarkus:quarkus-test-common:3.4.0.Final")
+  //  implementation("org.testcontainers:testcontainers:1.19.0")
+    implementation("com.google.cloud.tools:jib-core:0.32.0")
+
 }
