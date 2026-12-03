@@ -15,12 +15,11 @@ import java.util.Optional;
 @Path("/image")
 public class ImageRegistryResource {
 
-    @ConfigProperty(name = "harbor.url") String harborUrl;
-    @ConfigProperty(name = "harbor.project") String harborProject;
-    @ConfigProperty(name = "harbor.robot.name") String robotName;
-    @ConfigProperty(name = "harbor.robot.secret") String robotSecret;
-    @ConfigProperty(name = "harbor.insecure", defaultValue = "false")
-    boolean harborInsecure;
+    @ConfigProperty(name = "registry.url") String registryUrl;
+    @ConfigProperty(name = "registry.project") String registryProject;
+    @ConfigProperty(name = "registry.robot.name") String registryName;
+    @ConfigProperty(name = "registry.robot.secret") String registrySecret;
+    @ConfigProperty(name = "registry.insecure", defaultValue = "false") boolean registryInsecure;
 
 
     //One for existing images, one for new images
@@ -42,13 +41,13 @@ public class ImageRegistryResource {
             Files.copy(tarballStream, tempTar, StandardCopyOption.REPLACE_EXISTING);
 
             // 2. Push to Harbor using Jib Core + Robot Account
-            String targetRef = String.format("%s/%s/%s:%s", harborUrl, harborProject, repo, tag);
-            CredentialRetriever auth = () -> Optional.of(Credential.from(robotName, robotSecret));
+            String targetRef = String.format("%s/%s/%s:%s", registryUrl, registryProject, repo, tag);
+            CredentialRetriever auth = () -> Optional.of(Credential.from(registryName, registrySecret));
 
             JibContainer container = Jib.from(TarImage.at(tempTar).named("candidate"))
                     .containerize(Containerizer.to(
                             RegistryImage.named(targetRef).addCredentialRetriever(auth))
-                                    .setAllowInsecureRegistries(harborInsecure)
+                                    .setAllowInsecureRegistries(registryInsecure)
                     );
 
             // 3. Return the exact 64-char digest for Trivy scan lookup

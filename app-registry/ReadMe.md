@@ -18,7 +18,7 @@ security.roles.enabled=false
 
 ### Image Registry
 
-The app-registry starts a local image registry (Harbor) for testing purposes. The registry is configured to use a robot account for authentication. The robot account credentials are stored in the application.properties file and are injected into the ImageRegistryResource class using the @ConfigProperty annotation.
+The app-registry starts a local image registry (https://hub.docker.com/_/registry) for testing purposes. The registry is configured to use a robot account for authentication. The robot account credentials are stored in the application.properties file and are injected into the ImageRegistryResource class using the @ConfigProperty annotation.
 
 ```shell
 # TAR an image to prepare for upload
