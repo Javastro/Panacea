@@ -31,3 +31,8 @@ curl -i -X POST "http://localhost:8081/image/upload/busybox/v1" -H "Content-Type
 curl -s http://localhost:5000/v2/test-staging/busybox/manifests/<sha256 value> | head -c 200
 ```
 
+Trivy is used to scan the images in the registry.
+```shell
+# Use the trivy docker image to scan the image (only deployed in dev mode)
+docker exec quarkus-devservices-app-registry-trivy-1   trivy image --server http://localhost:4954 --insecure --scanners vuln --format json   local-registry:5000/test-staging/busybox@sha256:9a5d80e1f1578af053decdcff56064d3f5f7f38ee748405f0632834acf416cdf
+```

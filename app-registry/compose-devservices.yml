@@ -1,5 +1,21 @@
 services:
+  # https://hub.docker.com/_/registry
   local-registry:
     image: registry:2
     ports:
       - "5000:5000"
+    labels:
+      io.quarkus.devservices.compose.keep-alive: "false"
+
+  trivy:
+    image: aquasec/trivy:latest
+    command: ["server", "--listen", "0.0.0.0:4954", "--cache-dir", "/tmp/trivy-cache"]
+    ports:
+      - "4954:4954"
+    volumes:
+      - trivy-cache:/tmp/trivy-cache
+    labels:
+      io.quarkus.devservices.compose.keep-alive: "false"
+
+volumes:
+  trivy-cache:
