@@ -6,4 +6,14 @@ dependencies {
     implementation(project(":common"))
     implementation("io.quarkus:quarkus-rest-client-jackson")
     implementation("io.quarkus:quarkus-oidc")
+
+    implementation("io.quarkus:quarkus-hibernate-orm")
+    implementation("io.quarkus:quarkus-jdbc-postgresql")
+
+    implementation("commons-beanutils:commons-beanutils:1.11.0")
+
+    //Authentication
+    implementation("org.javastro.ivoa.core.quarkus:quarkus-aai:0.1.0")
+    implementation("io.quarkus:quarkus-oidc")
+    testImplementation("io.quarkus:quarkus-test-security")
 }
