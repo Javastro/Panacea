@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.is;
@@ -15,7 +18,7 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 public class ImageRegistryResourceTest {
 
     @Test
-    @Disabled("Requires a real registry or a complex mock of Jib static methods")
+  //  @Disabled("Requires a real registry or a complex mock of Jib static methods")
     public void testAddImage() {
         given()
                 .when()
@@ -28,13 +31,13 @@ public class ImageRegistryResourceTest {
     }
 
     @Test
-    @Disabled("Requires a valid OCI tarball and a real registry")
-    public void testAddImageUpload() {
-        byte[] dummyTarball = "dummy tarball content".getBytes();
+ //   @Disabled("Requires a valid OCI tarball and a real registry")
+    public void testAddImageUpload() throws IOException {
+        byte[] tarball = Files.readAllBytes(Path.of("src/test/resources/minimal-test.tar"));
         
         given()
                 .contentType(ContentType.BINARY)
-                .body(new ByteArrayInputStream(dummyTarball))
+                .body(new ByteArrayInputStream(tarball))
                 .when()
                 .post("/image/upload/test-repo/test-tag")
                 .then()
