@@ -22,10 +22,28 @@ public class ImageRegistryResource {
     @ConfigProperty(name = "registry.insecure", defaultValue = "false") boolean registryInsecure;
 
 
-    //One for existing images, one for new images
     @POST
-    public void addImage() {
-        // Implementation for adding an image to the registry
+    @Path("/{repo}/{tag}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response addImage(@PathParam("repo") String repo,
+                             @PathParam("tag") String tag,
+                             @QueryParam("from") String fromImage) throws Exception {
+        // 1. Push to Registry using Jib Core + Robot Account
+        String targetRef = String.format("%s/%s/%s:%s", registryUrl, registryProject, repo, tag);
+        CredentialRetriever auth = () -> Optional.of(Credential.from(registryName, registrySecret));
+
+        JibContainer container = Jib.from(RegistryImage.named(fromImage))
+                .containerize(Containerizer.to(
+                                RegistryImage.named(targetRef).addCredentialRetriever(auth))
+                        .setAllowInsecureRegistries(registryInsecure)
+                );
+
+        // 2. Return the exact 64-char digest for Trivy scan lookup
+        String fullDigest = container.getDigest().toString();
+        return Response.accepted(Map.of(
+                "reference", targetRef,
+                "digest", fullDigest
+        )).build();
     }
 
     @POST
