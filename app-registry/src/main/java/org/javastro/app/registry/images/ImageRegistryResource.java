@@ -23,13 +23,14 @@ public class ImageRegistryResource {
 
 
     @POST
-    @Path("/{repo}/{tag}")
+    @Path("/{project}/{repository}/{tag}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addImage(@PathParam("repo") String repo,
+    public Response addImage(@PathParam("project") String project,
+                             @PathParam("repository") String repository,
                              @PathParam("tag") String tag,
                              @QueryParam("from") String fromImage) throws Exception {
         // 1. Push to Registry using Jib Core + Robot Account
-        String targetRef = String.format("%s/%s/%s:%s", registryUrl, registryProject, repo, tag);
+        String targetRef = String.format("%s/%s/%s/%s:%s", registryUrl, registryProject, project, repository, tag);
         CredentialRetriever auth = () -> Optional.of(Credential.from(registryName, registrySecret));
 
         JibContainer container = Jib.from(RegistryImage.named(fromImage))
@@ -47,10 +48,11 @@ public class ImageRegistryResource {
     }
 
     @POST
-    @Path("/upload/{repo}/{tag}")
+    @Path("/upload/{project}/{repository}/{tag}")
     @Consumes(MediaType.APPLICATION_OCTET_STREAM)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response addImageUpload(@PathParam("repo") String repo,
+    public Response addImageUpload(@PathParam("project") String project,
+                                   @PathParam("repository") String repository,
                                    @PathParam("tag") String tag,
                                    InputStream tarballStream) throws Exception {
         java.nio.file.Path tempTar = Files.createTempFile("candidate-", ".tar");
@@ -59,7 +61,7 @@ public class ImageRegistryResource {
             Files.copy(tarballStream, tempTar, StandardCopyOption.REPLACE_EXISTING);
 
             // 2. Push to Harbor using Jib Core + Robot Account
-            String targetRef = String.format("%s/%s/%s:%s", registryUrl, registryProject, repo, tag);
+            String targetRef = String.format("%s/%s/%s/%s:%s", registryUrl, registryProject, project, repository, tag);
             CredentialRetriever auth = () -> Optional.of(Credential.from(registryName, registrySecret));
 
             JibContainer container = Jib.from(TarImage.at(tempTar).named("candidate"))
