@@ -1,6 +1,7 @@
 package org.javastro.app.registry.images;
 
 import com.google.cloud.tools.jib.api.*;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -21,6 +22,8 @@ public class ImageRegistryResource {
     @ConfigProperty(name = "registry.robot.secret") String registrySecret;
     @ConfigProperty(name = "registry.insecure", defaultValue = "false") boolean registryInsecure;
 
+    @Inject
+    ImageRegistry imageRegistry;
 
     @POST
     @Path("/{project}/{repository}/{tag}")
@@ -30,7 +33,7 @@ public class ImageRegistryResource {
                              @PathParam("tag") String tag,
                              @QueryParam("from") String fromImage) throws Exception {
         // 1. Push to Registry using Jib Core + Robot Account
-        String targetRef = String.format("%s/%s/%s/%s:%s", registryUrl, registryProject, project, repository, tag);
+        String targetRef = String.format("%s/%s/%s/%s:%s", registryHost(), registryProject, project, repository, tag);
         CredentialRetriever auth = () -> Optional.of(Credential.from(registryName, registrySecret));
 
         JibContainer container = Jib.from(RegistryImage.named(fromImage))
@@ -61,7 +64,7 @@ public class ImageRegistryResource {
             Files.copy(tarballStream, tempTar, StandardCopyOption.REPLACE_EXISTING);
 
             // 2. Push to Harbor using Jib Core + Robot Account
-            String targetRef = String.format("%s/%s/%s/%s:%s", registryUrl, registryProject, project, repository, tag);
+            String targetRef = String.format("%s/%s/%s/%s:%s", registryHost(), registryProject, project, repository, tag);
             CredentialRetriever auth = () -> Optional.of(Credential.from(registryName, registrySecret));
 
             JibContainer container = Jib.from(TarImage.at(tempTar).named("candidate"))
@@ -82,6 +85,24 @@ public class ImageRegistryResource {
             Files.deleteIfExists(tempTar);
         }
     }
+    //http://localhost:8081/image/test-repo/busybox/test-tag?from=busybox:latest (POST)
+    //https://images.dev.uksrc.org/api/v2.0/projects/library/repositories
+    //curl -s http://localhost:5000/v2/test-staging/test-repo/busybox/tags/list | jq .
+    //docker pull localhost:5000/test-staging/test-repo/busybox:<actual-tag>
+
+    @GET
+    @Path("/{project}")
+    public Response getProjectImages(@PathParam("project") String project) {
+        return Response.ok(
+                imageRegistry.getRepositories(project)
+        ).build();
+    }
 
     //Do we need to add a delete method? will a PUT method be used as it will replace an image already in use?
+
+    private String registryHost() {
+        return registryUrl
+                .replaceFirst("^https?://", "")
+                .replaceFirst("/$", "");
+    }
 }

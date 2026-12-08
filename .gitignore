@@ -20,3 +20,24 @@ gradle-app.setting
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
 /.idea/
+
+/app-registry/out/production/classes/org/javastro/app/registry/images/DistributionImageRegistry.class
+/app-registry/out/production/classes/org/javastro/app/registry/images/DistributionImageRegistry$RepositoryCatalog.class
+/app-registry/out/production/classes/org/javastro/app/registry/images/DistributionImageRegistry$RepositoryTags.class
+/app-registry/out/production/classes/org/javastro/app/registry/images/HarborImageRegistry.class
+/app-registry/out/production/classes/org/javastro/app/registry/images/ImageRegistry.class
+/app-registry/out/production/classes/org/javastro/app/registry/images/ImageRegistryResource.class
+/app-registry/out/production/resources/application.properties
+/app-registry/out/test/classes/org/javastro/app/registry/images/ImageRegistryResourceTest.class
+/app-registry/out/test/classes/org/javastro/app/registry/AppRegistryResourceTest.class
+/app-registry/out/test/classes/org/javastro/app/registry/TestResource.class
+/app-registry/out/test/resources/tiny/Dockerfile
+/app-registry/out/test/resources/tiny/package.json
+/app-registry/out/test/resources/minimal-test.tar
+/app-registry/out/test/resources/tiny.tar
+/app-registry/out/production/classes/org/javastro/app/registry/images/ImageRegistryResource.class
+/app-registry/out/production/resources/application.properties
+/app-registry/out/production/classes/org/javastro/app/registry/images/ImageRegistryResource.class
+/app-registry/out/production/resources/application.properties
+/app-registry/out/production/classes/org/javastro/app/registry/images/ImageRegistryResource.class
+/app-registry/out/production/resources/application.properties
