@@ -2,6 +2,7 @@ services:
   # https://hub.docker.com/_/registry
   local-registry:
     image: registry:2
+    container_name: local-registry
     ports:
       - "5000:5000"
     labels:
@@ -9,6 +10,7 @@ services:
 
   trivy:
     image: aquasec/trivy:latest
+    container_name: quarkus-trivy-server
     command: ["server", "--listen", "0.0.0.0:4954", "--cache-dir", "/tmp/trivy-cache"]
     ports:
       - "4954:4954"
@@ -16,6 +18,15 @@ services:
       - trivy-cache:/tmp/trivy-cache
     labels:
       io.quarkus.devservices.compose.keep-alive: "false"
+
+  trivy-client:
+    image: aquasec/trivy:0.77.0
+    container_name: quarkus-trivy-client
+    entrypoint: [ "/bin/sh", "-c" ]
+    command: [ "sleep infinity" ]
+    depends_on:
+      - trivy
+      - local-registry
 
 volumes:
   trivy-cache:

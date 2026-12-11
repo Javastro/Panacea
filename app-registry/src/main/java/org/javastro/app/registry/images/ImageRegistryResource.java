@@ -27,6 +27,7 @@ public class ImageRegistryResource {
 
     @POST
     @Path("/{project}/{repository}/{tag}")
+    @Consumes(MediaType.APPLICATION_OCTET_STREAM)
     @Produces(MediaType.APPLICATION_JSON)
     public Response addImage(@PathParam("project") String project,
                              @PathParam("repository") String repository,
