@@ -13,6 +13,11 @@ import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.Optional;
 
+//curl -X POST \
+//http://localhost:8081/image/upload/test-repo/minimal-test/test-tag \
+//        -H "Content-Type: application/octet-stream" \
+//        --data-binary @minimal-test.tar
+
 @Path("/image")
 public class ImageRegistryResource {
 
