@@ -53,6 +53,15 @@ public class LocalScanner implements ImageScanner {
         }
     }
 
+    /**
+     * Starts a Docker process that executes Trivy against the specified container image.
+     *
+     * @param image the container image name or reference to scan
+     * @param output the file path where the Trivy JSON output is written
+     * @param error the file path where the Trivy error output is written
+     * @return the started process used to run the Trivy scan
+     * @throws IOException if the process cannot be started or output redirection cannot be configured
+     */
     private @NonNull Process getProcess(String image, Path output, Path error) throws IOException {
         ProcessBuilder builder = new ProcessBuilder(
                 "docker", "exec",
