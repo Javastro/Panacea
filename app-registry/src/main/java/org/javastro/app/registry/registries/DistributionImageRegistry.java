@@ -1,4 +1,4 @@
-package org.javastro.app.registry.images;
+package org.javastro.app.registry.registries;
 
 import io.quarkus.arc.profile.UnlessBuildProfile;
 import jakarta.annotation.PostConstruct;

@@ -1,4 +1,4 @@
-package org.javastro.app.registry.images;
+package org.javastro.app.registry.scanner;
 
 import jakarta.enterprise.context.ApplicationScoped;
 

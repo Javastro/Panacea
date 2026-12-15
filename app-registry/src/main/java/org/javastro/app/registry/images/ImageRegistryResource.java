@@ -6,6 +6,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.javastro.app.registry.registries.ImageRegistry;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -32,7 +33,6 @@ public class ImageRegistryResource {
 
     @POST
     @Path("/{project}/{repository}/{tag}")
-    @Consumes(MediaType.APPLICATION_OCTET_STREAM)
     @Produces(MediaType.APPLICATION_JSON)
     public Response addImage(@PathParam("project") String project,
                              @PathParam("repository") String repository,
