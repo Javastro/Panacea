@@ -8,6 +8,7 @@ import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.javastro.app.registry.registries.ImageRegistry;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -91,8 +92,54 @@ public class ImageRegistryResource {
             Files.deleteIfExists(tempTar);
         }
     }
+
+    /**
+     * tool           # ExecutionDM Tool metadata (form data)
+     * │
+     * tool-submission/     TAR file
+     * │
+     * │
+     * ├── Dockerfile             # Build instructions
+     * │
+     * └── src/
+     *     ├── main.py
+     *     ├── requirements.txt
+     *     └── modules/
+     *         └── helper.py
+     *
+     */
+
+    @POST
+    @Path("/upload/containerFile")
+    @Consumes(MediaType.APPLICATION_OCTET_STREAM)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response addContainerUpload(InputStream containerFile) throws IOException {
+        //TODO read the container file (Dockerfile)
+        java.nio.file.Path dockerFile = Files.createTempFile("Dockerfile", "");
+        try {
+            // 1. Spool incoming HTTP stream to temp disk
+            Files.copy(containerFile, dockerFile, StandardCopyOption.REPLACE_EXISTING);
+        }
+        finally {
+            // 4. Always clean up ephemeral storage
+            Files.deleteIfExists(dockerFile);
+        }
+        //TODO check the docker file
+        //docker buildx build --check -f Dockerfile .
+        //and/or - docker run --rm -i hadolint/hadolint < Dockerfile (requires https://github.com/hadolint/hadolint)
+        //possibly add own security policies such as only allowing approaved base images in the FROM and non-root user for USER
+        //TODO build validation
+        //docker buildx build --file Dockerfile --tag test-image:validation --load .
+        //TODO build the docker file via UWS
+        //TODO make the UWS docker file build result available to the user
+        //TODO push the image to the registry (staging)
+        //Do we need to keep the dockerfile somewhere?
+        //TODO also accept the Tool definition to be uploaded to the database once the image has built and pushed to the registry
+        return Response.accepted().build();
+    }
+
     //http://localhost:8081/image/test-repo/busybox/test-tag?from=busybox:latest (POST)
-    //https://images.dev.uksrc.org/api/v2.0/projects/library/repositories
+    //<harbor url>/api/v2.0/projects/library/repositories
     //curl -s http://localhost:5000/v2/test-staging/test-repo/busybox/tags/list | jq .
     //docker pull localhost:5000/test-staging/test-repo/busybox:<actual-tag>
 
