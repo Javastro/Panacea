@@ -127,7 +127,7 @@ public class ImageRegistryResource {
         //TODO check the docker file
         //docker buildx build --check -f Dockerfile .
         //and/or - docker run --rm -i hadolint/hadolint < Dockerfile (requires https://github.com/hadolint/hadolint)
-        //possibly add own security policies such as only allowing approaved base images in the FROM and non-root user for USER
+        //possibly add own security policies such as only allowing approved base images in the FROM and non-root user for USER
         //TODO build validation
         //docker buildx build --file Dockerfile --tag test-image:validation --load .
         //TODO build the docker file via UWS

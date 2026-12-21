@@ -64,6 +64,7 @@ public class HarborImageRegistry implements ImageRegistry {
      */
     @Override
     public List<String> getRepositories(String project) throws WebApplicationException{
+        //Two phase request, gets the repositories and then gets the artifacts for each repository to get the tags
         try (Response response = getRepositoriesResponse(project)) {
             return getRepositoriesFromResponse(response, project);
         }
